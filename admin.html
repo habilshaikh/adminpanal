@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel UI</title>
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background: #f4f6f8;
+    }
+    .navbar {
+      height: 60px;
+      background: #1976d2;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      z-index: 1001;
+    }
+    .menu-toggle {
+      display: none;
+      font-size: 2rem;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    .login-btn, .logout-btn {
+      background: #fff;
+      color: #1976d2;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      font-size: 1rem;
+      margin-left: 10px;
+    }
+    .login-btn:hover, .logout-btn:hover {
+      background: #e3f2fd;
+      color: #0d47a1;
+    }
+    .sidebar {
+      width: 220px;
+      background: #fff;
+      height: 100vh;
+      position: fixed;
+      top: 60px;
+      left: 0;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+      padding-top: 24px;
+      z-index: 1000;
+      transition: width 0.3s, left 0.3s;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .sidebar li {
+      padding: 16px 32px;
+      color: #1976d2;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      border-left: 4px solid transparent;
+    }
+    .sidebar li:hover, .sidebar li.active {
+      background: #e3f2fd;
+      color: #0d47a1;
+      border-left: 4px solid #1976d2;
+    }
+    .main-content {
+      margin-left: 220px;
+      margin-top: 60px;
+      padding: 32px;
+      transition: margin-left 0.3s;
+    }
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .profile-section {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .profile-pic {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #e3f2fd;
+      margin-right: 18px;
+      object-fit: cover;
+      border: 2px solid #1976d2;
+    }
+    .profile-details {
+      flex: 1;
+    }
+    .profile-details h4 {
+      margin: 0 0 6px 0;
+      color: #1976d2;
+    }
+    .profile-details p {
+      margin: 0;
+      color: #555;
+      font-size: 0.95rem;
+    }
+    .change-profile-btn {
+      margin-top: 10px;
+      background: #1976d2;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .change-profile-btn:hover {
+      background: #0d47a1;
+    }
+    .about-section {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      padding: 24px;
+      margin-top: 24px;
+    }
+    .about-section h3 {
+      margin-top: 0;
+      color: #1976d2;
+    }
+    /* Login Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: auto;
+      background: rgba(0,0,0,0.3);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #fff;
+      margin: auto;
+      padding: 32px 24px 24px 24px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 350px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+      position: relative;
+      animation: fadeIn 0.3s;
+    }
+    @keyframes fadeIn {
+      from { transform: translateY(-40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .close {
+      position: absolute;
+      right: 16px;
+      top: 12px;
+      font-size: 1.5rem;
+      color: #888;
+      cursor: pointer;
+    }
+    .modal-content h2 {
+      margin-top: 0;
+      margin-bottom: 18px;
+      color: #1976d2;
+      font-size: 1.4rem;
+      text-align: center;
+    }
+    .modal-content input[type="text"],
+    .modal-content input[type="password"],
+    .modal-content input[type="file"],
+    .modal-content select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border: 1px solid #bdbdbd;
+      border-radius: 4px;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .modal-content input[type="text"]:focus,
+    .modal-content input[type="password"]:focus,
+    .modal-content select:focus {
+      border: 1.5px solid #1976d2;
+    }
+    .modal-content button {
+      width: 100%;
+      padding: 10px 0;
+      background: #1976d2;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .modal-content button:hover {
+      background: #0d47a1;
+    }
+    /* Toast UX */
+    .toast-ux {
+      position: fixed;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      background: #1976d2;
+      color: #fff;
+      padding: 12px 32px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast-ux.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    /* Responsive Design */
+    @media (max-width: 900px) {
+      .sidebar {
+        width: 60px;
+        padding-top: 12px;
+      }
+      .sidebar li {
+        padding: 14px 10px;
+        font-size: 0.9rem;
+        text-align: center;
+      }
+      .main-content {
+        margin-left: 60px;
+        padding: 16px;
+      }
+    }
+    @media (max-width: 600px) {
+      .navbar {
+        font-size: 1rem;
+        padding: 0 10px;
+      }
+      .menu-toggle {
+        display: block;
+      }
+      .sidebar {
+        left: -220px;
+        width: 220px;
+        transition: left 0.3s;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 10px;
+      }
+    }
+    @media (max-width: 400px) {
+      .modal-content {
+        padding: 16px 6px 16px 6px;
+      }
+      .card, .about-section {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <span>Admin Panel</span>
+    <div>
+      <button class="login-btn" id="loginBtn" style="display:none;">Login</button>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+  <div class="sidebar" id="sidebar">
+    <ul>
+      <li class="active" data-section="dashboard">Dashboard</li>
+      <li data-section="users">Users</li>
+      <li data-section="settings">Settings</li>
+      <li data-section="logout" id="sidebarLogoutBtn">Logout</li>
+    </ul>
+  </div>
+  <div class="main-content" id="mainContent">
+    <!-- Dashboard Section -->
+    <div class="section" id="dashboardSection">
+      <div class="card">
+        <h2>Welcome to Admin Panel</h2>
+        <p>Yahan aap apne dashboard, users, aur settings dekh sakte hain.</p>
+      </div>
+      <div class="card">
+        <h3>Quick Stats</h3>
+        <p>Users: 120 | Active: 110 | Pending: 10</p>
+      </div>
+    </div>
+    <!-- Users Section -->
+    <div class="section" id="usersSection" style="display:none;">
+      <div class="card">
+        <h2>Users</h2>
+        <div class="profile-section">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Profile" class="profile-pic" id="userProfilePic">
+          <div class="profile-details">
+            <h4 id="userName">Amit Kumar</h4>
+            <p id="userEmail">amit.kumar@email.com</p>
+            <button class="change-profile-btn" id="changeProfileBtn">Change Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Settings Section -->
+    <div class="section" id="settingsSection" style="display:none;">
+      <div class="card">
+        <h2>Settings</h2>
+        <form id="settingsForm">
+          <label for="language">Language:</label>
+          <select id="language" name="language">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="ur">Urdu</option>
+          </select>
+          <button type="button" id="changeProfileSettingsBtn" class="change-profile-btn" style="margin-top:16px;">Change Profile</button>
+          <button type="button" id="logoutSettingsBtn" class="logout-btn" style="margin-top:16px;">Logout</button>
+        </form>
+      </div>
+    </div>
+    <!-- About Section -->
+    <div class="about-section" id="aboutSection">
+      <h3>About</h3>
+      <p>
+        This Admin Panel is designed to help you manage users, settings, and view dashboard statistics efficiently. 
+        You can change your profile, select your preferred language, and securely login/logout. 
+        <br><br>
+        <b>Version:</b> 1.0.0<br>
+        <b>Developer:</b> Your Name<br>
+        <b>Contact:</b> your.email@example.com
+      </p>
+    </div>
+  </div>
+  <!-- Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <h2>Login</h2>
+      <form id="loginForm" autocomplete="off">
+        <input type="text" placeholder="Username" id="loginUsername" required>
+        <input type="password" placeholder="Password" id="loginPassword" required>
+        <button type="submit">Login</button>
+      </form>
+    </div>
+  </div>
+  <!-- Change Profile Modal -->
+  <div class="modal" id="profileModal">
+    <div class="modal-content">
+      <span class="close" id="closeProfileModal">&times;</span>
+      <h2>Change Profile</h2>
+      <form id="profileForm" autocomplete="off">
+        <input type="text" placeholder="Name" id="profileName" required>
+        <input type="text" placeholder="Email" id="profileEmail" required>
+        <input type="file" id="profilePicInput" accept="image/*">
+        <button type="submit">Save</button>
+      </form>
+    </div>
+  </div>
+  <div id="toastUX" class="toast-ux"></div>
+  <script>
+    // Sidebar navigation and section switching
+    document.querySelectorAll('.sidebar li').forEach(function(item) {
+      item.addEventListener('click', function() {
+        document.querySelectorAll('.sidebar li').forEach(function(li) {
+          li.classList.remove('active');
+        });
+        this.classList.add('active');
+        showSection(this.getAttribute('data-section'));
+        // Mobile: hide sidebar after click
+        if(window.innerWidth <= 600) {
+          document.getElementById('sidebar').classList.remove('open');
+        }
+      });
+    });
+
+    function showSection(section) {
+      document.getElementById('dashboardSection').style.display = 'none';
+      document.getElementById('usersSection').style.display = 'none';
+      document.getElementById('settingsSection').style.display = 'none';
+      document.getElementById('aboutSection').style.display = 'none';
+      if (section === 'dashboard') {
+        document.getElementById('dashboardSection').style.display = '';
+      } else if (section === 'users') {
+        document.getElementById('usersSection').style.display = '';
+      } else if (section === 'settings') {
+        document.getElementById('settingsSection').style.display = '';
+      } else if (section === 'logout') {
+        logout();
+      } else if (section === 'about') {
+        document.getElementById('aboutSection').style.display = '';
+      }
+    }
+
+    // Mobile menu toggle
+    document.getElementById('menuToggle').onclick = function() {
+      document.getElementById('sidebar').classList.toggle('open');
+    };
+
+    // Hide sidebar on resize if needed
+    window.addEventListener('resize', function() {
+      if(window.innerWidth > 600) {
+        document.getElementById('sidebar').classList.remove('open');
+      }
+    });
+
+    // Login/Logout Modal functionality
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginModal = document.getElementById('loginModal');
+    const closeModal = document.getElementById('closeModal');
+    let isLoggedIn = true; // Default: logged in
+
+    loginBtn.onclick = function() {
+      loginModal.style.display = 'flex';
+    }
+
+    closeModal.onclick = function() {
+      loginModal.style.display = 'none';
+    }
+    window.onclick = function(event) {
+      if (event.target == loginModal) {
+        loginModal.style.display = 'none';
+      }
+      if (event.target == profileModal) {
+        profileModal.style.display = 'none';
+      }
+    }
+    document.getElementById('loginForm').onsubmit = function(e) {
+      e.preventDefault();
+      isLoggedIn = true;
+      loginModal.style.display = 'none';
+      loginBtn.style.display = 'none';
+      logoutBtn.style.display = '';
+      showToastUX('Login Successful!');
+    }
+    logoutBtn.onclick = logout;
+    function logout() {
+      isLoggedIn = false;
+      loginBtn.style.display = '';
+      logoutBtn.style.display = 'none';
+      showToastUX('Logout Successful!');
+      // Optionally, reset to dashboard
+      document.querySelectorAll('.sidebar li').forEach(function(li) {
+        li.classList.remove('active');
+      });
+      document.querySelector('.sidebar li[data-section="dashboard"]').classList.add('active');
+      showSection('dashboard');
+    }
+
+    // Sidebar Logout item
+    document.getElementById('sidebarLogoutBtn').onclick = function() {
+      logout();
+    };
+
+    // Toast UX function
+    function showToastUX(msg) {
+      const toast = document.getElementById('toastUX');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1800);
+    }
+
+    // Change Profile Modal functionality (Users section)
+    const changeProfileBtn = document.getElementById('changeProfileBtn');
+    const profileModal = document.getElementById('profileModal');
+    const closeProfileModal = document.getElementById('closeProfileModal');
+    const profileForm = document.getElementById('profileForm');
+    const userProfilePic = document.getElementById('userProfilePic');
+    const userName = document.getElementById('userName');
+    const userEmail = document.getElementById('userEmail');
+    changeProfileBtn.onclick = function() {
+      profileModal.style.display = 'flex';
+      document.getElementById('profileName').value = userName.textContent;
+      document.getElementById('profileEmail').value = userEmail.textContent;
+    }
+    closeProfileModal.onclick = function() {
+      profileModal.style.display = 'none';
+    }
+    profileForm.onsubmit = function(e) {
+      e.preventDefault();
+      userName.textContent = document.getElementById('profileName').value;
+      userEmail.textContent = document.getElementById('profileEmail').value;
+      const fileInput = document.getElementById('profilePicInput');
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          userProfilePic.src = e.target.result;
+        }
+        reader.readAsDataURL(fileInput.files[0]);
+      }
+      profileModal.style.display = 'none';
+      showToastUX('Profile Updated!');
+    }
+
+    // Settings section: Change Profile and Logout
+    document.getElementById('changeProfileSettingsBtn').onclick = function() {
+      profileModal.style.display = 'flex';
+      document.getElementById('profileName').value = userName.textContent;
+      document.getElementById('profileEmail').value = userEmail.textContent;
+    };
+    document.getElementById('logoutSettingsBtn').onclick = logout;
+
+    // Language change (demo)
+    document.getElementById('language').onchange = function() {
+      showToastUX('Language changed to: ' + this.options[this.selectedIndex].text);
+    }
+    </script>
+    </body>
+    </html>
